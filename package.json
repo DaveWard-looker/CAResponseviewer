@@ -1,0 +1,9 @@
+{
+  "name": "logviewer",
+  "version": "1.0.0",
+  "description": "Conversational Analytics Response Viewer",
+  "scripts": {
+    "dev": "npx serve ."
+  },
+  "dependencies": {}
+}

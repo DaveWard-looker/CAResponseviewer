@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CortadoViewer - Premium Log Analytics Viewer</title>
+  <meta name="description" content="Advanced viewer for conversational analytics logs with Gemini integration.">
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Fira+Code:wght@400;500&display=swap"
+    rel="stylesheet">
+
+  <!-- CSS -->
+  <link rel="stylesheet" href="index.css?v=3">
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/vega@5"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-lite@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/vega-embed@6"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- Lucide Icons for UI -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+  <header>
+    <div class="logo-area">
+      <h1 id="app-title">CortadoViewer</h1>
+      <span style="font-size: 0.75rem; color: var(--text-muted);">Conversational Analytics Response Viewer</span>
+    </div>
+    <div class="actions">
+      <button id="btn-upload" class="btn btn-secondary">
+        <i data-lucide="upload"></i> Upload Log
+      </button>
+      <button id="btn-add-key" class="btn btn-secondary">
+        <i data-lucide="key"></i> Add Gemini Key
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <input type="file" id="file-input" style="display: none;" accept=".json">
+
+      <div style="padding: 1rem 1rem 0 1rem;">
+        <h3 style="font-size: 0.85rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">
+          Loaded Files</h3>
+      </div>
+      <ul class="file-list" id="file-list">
+        <li class="active" data-filename="Example.json">
+          <span>Example.json</span>
+          <span class="delete-file-btn" aria-label="Delete file">&times;</span>
+        </li>
+      </ul>
+    </aside>
+
+    <!-- Viewer -->
+    <div class="viewer-container">
+      <div class="tabs">
+        <div class="tab active" id="tab-logs">Logs</div>
+        <div class="tab" id="tab-edit">Edit Log</div>
+      </div>
+
+      <div class="tab-content">
+        <!-- Logs Pane -->
+        <div class="tab-pane active" id="pane-logs">
+          <div class="logs-wrapper" id="logs-wrapper">
+            <!-- Log items will be injected here -->
+            <div
+              style="display: flex; justify-content: center; align-items: center; height: 100%; color: var(--text-muted);">
+              <p>Please upload a log file to begin.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edit Pane -->
+        <div class="tab-pane" id="pane-edit">
+          <div class="editor-area">
+
+            <div class="editor-container">
+              <textarea id="json-editor" placeholder="Raw JSON will appear here for editing..."></textarea>
+            </div>
+            <div class="editor-actions">
+              <span id="editor-status" style="margin-right: auto; font-size: 0.85rem;"></span>
+              <button id="btn-revert" type="button" class="btn"
+                style="margin-right: 0.5rem; background: rgba(255,255,255,0.1);">Revert</button>
+              <button id="btn-apply-changes" type="button" class="btn">Apply Changes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Panel -->
+    <div class="right-panel">
+      <div style="padding: 1rem; border-bottom: 1px solid var(--border-glass); background: var(--bg-glass);">
+        <h3 style="font-size: 0.85rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">Ask
+          Gemini</h3>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        <div class="chat-message bot">
+          Hello! I can help you analyze these logs. Ask me questions like "Why is the chart label in that format?" or
+          "Why is the table breaking?".
+        </div>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" id="chat-input" placeholder="Ask a question about the logs...">
+        <button id="btn-ask" class="btn">Ask</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- JS -->
+  <script src="app.js?v=22"></script>
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+  </script>
+
+  <!-- Confirm Modal -->
+  <div id="confirm-modal" class="modal">
+    <div class="modal-content">
+      <p style="color: #e2e8f0; margin-bottom: 1.5rem;">Are you sure you want to revert all changes to this file?</p>
+      <div class="modal-actions">
+        <button id="btn-confirm-yes" type="button" class="btn">Yes</button>
+        <button id="btn-confirm-no" type="button" class="btn" style="background: rgba(255,255,255,0.1);">No</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Key Modal -->
+  <div id="key-modal" class="modal">
+    <div class="modal-content">
+      <p style="color: #e2e8f0; margin-bottom: 1rem;">Enter your Gemini API Key:</p>
+      <input type="password" id="modal-api-key-input" placeholder="Gemini API Key..."
+        style="width: 100%; padding: 0.75rem; border-radius: 0.5rem; border: 1px solid var(--border-glass); background: rgba(0,0,0,0.3); color: white; margin-bottom: 1.5rem; outline: none; box-sizing: border-box;">
+      <div class="modal-actions">
+        <button id="btn-key-submit" type="button" class="btn">Submit</button>
+        <button id="btn-key-cancel" type="button" class="btn" style="background: rgba(255,255,255,0.1);">Cancel</button>
+      </div>
+    </div>
+  </div>
+</body>
+
+</html>
